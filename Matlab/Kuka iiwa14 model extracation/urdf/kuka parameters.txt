@@ -1,0 +1,254 @@
+# KUKA LBR iiwa 14 R820 parameters from:
+# Y. R. Stürz, L. M. Affolter, R. S. Smith,
+# "Parameter Identification of the KUKA LBR iiwa Robot Including Constraints on Physical Feasibility", IFAC WC 2017.
+
+import math
+
+# ---------------------------------------------------------------------------
+# 1) KINEMATICS: Modified DH parameters (Table 1)
+# ---------------------------------------------------------------------------
+# Convention as in the paper:
+#   gamma_i: 0 for revolute joints
+#   alpha_i: twist angle between z_{i-1} and z_i about x_{i-1}  [rad]
+#   d_i    : offset along z_i                                   [m]
+#   theta_i: joint angle about z_i                              [rad] (symbolic q_i)
+#   rl_i   : distance between x_{i-1} and x_i along z_i         [m]
+
+iiwa14_mdh = [
+    # i,  gamma, alpha [rad],        d [m],  theta,   rl [m]
+    {"i": 1, "gamma": 0.0, "alpha": 0.0,                 "d": 0.0, "theta": "q1", "rl": 0.0},
+    {"i": 2, "gamma": 0.0, "alpha":  math.pi/2.0,        "d": 0.0, "theta": "q2", "rl": 0.0},
+    {"i": 3, "gamma": 0.0, "alpha": -math.pi/2.0,        "d": 0.0, "theta": "q3", "rl": 0.42},
+    {"i": 4, "gamma": 0.0, "alpha": -math.pi/2.0,        "d": 0.0, "theta": "q4", "rl": 0.0},
+    {"i": 5, "gamma": 0.0, "alpha":  math.pi/2.0,        "d": 0.0, "theta": "q5", "rl": 0.40},
+    {"i": 6, "gamma": 0.0, "alpha":  math.pi/2.0,        "d": 0.0, "theta": "q6", "rl": 0.0},
+    {"i": 7, "gamma": 0.0, "alpha": -math.pi/2.0,        "d": 0.0, "theta": "q7", "rl": 0.0},
+]
+
+# ---------------------------------------------------------------------------
+# 2) BASE DYNAMIC PARAMETERS π_b (Table 2)
+# ---------------------------------------------------------------------------
+# These are the regrouped minimal/base parameters for the rigid-link IDM.
+# Units:
+#   XXR*, YY*, ZZ*, XY*, XZ*, YZ*, ZZR* : kg·m^2
+#   MX*, MY*, MZ*, MR*                  : kg·m
+#   FV*                                 : N·m·s/rad (viscous friction)
+#   FS*                                 : N·m      (Coulomb friction)
+
+iiwa14_base_params = {
+    "ZZR1": -0.146,
+    "FV1":   0.181,
+    "FS1":   0.336,
+
+    "MX2":  -0.020,
+    "MYR2":  5.805,
+    "XXR2":  2.361,
+    "XY2":   0.033,
+    "XZ2":  -0.025,
+    "YZ2":   0.022,
+    "ZZR2":  2.280,
+    "FV2":   0.356,
+    "FS2":   0.161,
+
+    "MX3":  -0.025,
+    "MYR3":  0.018,
+    "XXR3":  0.048,
+    "XY3":  -0.038,
+    "XZ3":  -0.054,
+    "YZ3":  -0.022,
+    "ZZR3":  0.051,
+    "FV3":   0.144,
+    "FS3":   0.083,
+
+    "MX4":  -0.006,
+    "MYR4": -2.272,
+    "XXR4":  0.751,
+    "XY4":  -0.009,
+    "XZ4":  -0.005,
+    "YZ4":   0.020,
+    "ZZR4":  0.780,
+    "FV4":   0.070,
+    "FS4":   0.207,
+
+    "MX5":   0.005,
+    "MYR5":  0.081,
+    "XXR5":  0.021,
+    "XY5":   0.029,
+    "XZ5":  -0.025,
+    "YZ5":   0.008,
+    "ZZR5": -0.002,
+    "FV5":   0.040,
+    "FS5":   0.085,
+
+    "MX6":  -0.005,
+    "MYR6":  0.097,
+    "XXR6": -0.007,
+    "XY6":  -0.020,
+    "XZ6":   0.009,
+    "YZ6":   0.021,
+    "ZZR6":  0.009,
+    "FV6":   0.137,
+    "FS6":   0.102,
+
+    "MX7":  -0.004,
+    "MY7":   0.001,
+    "XXR7": -0.015,
+    "XY7":   0.0,     # was "-0.000" in the table
+    "XZ7":  -0.003,
+    "YZ7":   0.007,
+    "ZZR7": -0.020,
+    "FV7":   0.008,
+    "FS7":   0.166,
+}
+
+# Sanity check (should be 57 base parameters)
+assert len(iiwa14_base_params) == 57
+
+
+# ---------------------------------------------------------------------------
+# 3) PHYSICAL PARAMETERS μ_i PER LINK (Table 3)
+# ---------------------------------------------------------------------------
+# For each link i = 1..7, we store:
+#   m      : mass [kg]
+#   lC     : center of mass position [m] in link frame i  (x,y,z)
+#   I      : inertia matrix about COM, expressed in link frame i [kg·m^2]
+#   Fv, Fs : viscous and Coulomb joint friction parameters at joint i
+#
+# Notation from the paper:
+#   μ_i = [m_i, lCix, lCiy, lCiz, Iixx, Iixy, Iixz, Iiyy, Iiyz, Iizz, Fiv, Fis]^T
+
+iiwa14_physical_params = [
+    {
+        "link": 1,
+        "m": 3.94781,
+        "lC": {
+            "x": -0.00351,
+            "y":  0.00160,
+            "z": -0.03139,
+        },
+        "I": {
+            "xx": 0.00455,
+            "xy": 0.0,
+            "xz": -0.0,
+            "yy": 0.00454,
+            "yz": 0.00001,
+            "zz": 0.00029,
+        },
+        "Fv": 0.24150,
+        "Fs": 0.31909,
+    },
+    {
+        "link": 2,
+        "m": 4.50275,
+        "lC": {
+            "x": -0.00767,
+            "y":  0.16669,
+            "z": -0.00355,
+        },
+        "I": {
+            "xx": 0.00032,
+            "xy": 0.0,
+            "xz": 0.0,
+            "yy": 0.00010,
+            "yz": -0.0,
+            "zz": 0.00042,
+        },
+        "Fv": 0.37328,
+        "Fs": 0.18130,
+    },
+    {
+        "link": 3,
+        "m": 2.45520,
+        "lC": {
+            "x": -0.00225,
+            "y": -0.03492,
+            "z": -0.02652,
+        },
+        "I": {
+            "xx": 0.00223,
+            "xy": -0.00005,
+            "xz": 0.00007,
+            "yy": 0.00219,
+            "yz": 0.00007,
+            "zz": 0.00073,
+        },
+        "Fv": 0.11025,
+        "Fs": 0.07302,
+    },
+    {
+        "link": 4,
+        "m": 2.61155,
+        "lC": {
+            "x":  0.00020,
+            "y": -0.05268,
+            "z":  0.03818,
+        },
+        "I": {
+            "xx": 0.03844,
+            "xy": 0.00088,
+            "xz": -0.00112,
+            "yy": 0.01144,
+            "yz": -0.00111,
+            "zz": 0.04988,
+        },
+        "Fv": 0.10000,
+        "Fs": 0.17671,
+    },
+    {
+        "link": 5,
+        "m": 3.41000,
+        "lC": {
+            "x":  0.00005,
+            "y": -0.00237,
+            "z": -0.21134,
+        },
+        "I": {
+            "xx": 0.00277,
+            "xy": -0.00001,
+            "xz": 0.00001,
+            "yy": 0.00284,
+            "yz": -0.0,
+            "zz": 0.00012,
+        },
+        "Fv": 0.10000,
+        "Fs": 0.03463,
+    },
+    {
+        "link": 6,
+        "m": 3.38795,
+        "lC": {
+            "x":  0.00049,
+            "y":  0.02019,
+            "z": -0.02750,
+        },
+        "I": {
+            "xx": 0.00050,
+            "xy": -0.00005,
+            "xz": -0.00003,
+            "yy": 0.00281,
+            "yz": -0.00004,
+            "zz": 0.00232,
+        },
+        "Fv": 0.12484,
+        "Fs": 0.13391,
+    },
+    {
+        "link": 7,
+        "m": 0.35432,
+        "lC": {
+            "x": -0.03466,
+            "y": -0.02324,
+            "z":  0.07138,
+        },
+        "I": {
+            "xx": 0.00795,
+            "xy": 0.00022,
+            "xz": -0.00029,
+            "yy": 0.01089,
+            "yz": -0.00029,
+            "zz": 0.00294,
+        },
+        "Fv": 0.10000,
+        "Fs": 0.08710,
+    },
+]
